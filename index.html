@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="pageTitle">K10 WINGO HACK - মেনু</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script> 
+    
+    <style>
+        /* ------------------ ডিজাইন স্টাইল (Hacker Theme) ------------------ */
+        :root {
+            --bg-color: #0d1117; 
+            --card-bg: #161b22;
+            --text-color: #c9d1d9;
+            --primary-color: #00ff88; /* Neon Green */
+            --secondary-color: #58a6ff; /* Neon Blue */
+            --danger-color: #f85149;
+            --accent-gradient: linear-gradient(90deg, #10e073 0%, #00cc66 100%); 
+            --login-bg-color: #1a2a47; 
+            --active-bg: #143e26; 
+            --telegram-color: #0088cc; /* Telegram Blue */
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0; font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+            display: flex; justify-content: center; align-items: flex-start;
+            min-height: 100vh; overflow-x: hidden;
+            padding-top: 20px;
+        }
+
+        /* ------------------ টপ হেডার ------------------ */
+        .top-header {
+            width: 95%; max-width: 400px; background-color: var(--card-bg); 
+            padding: 10px 15px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 2px solid var(--primary-color);
+            position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+            z-index: 900; border-radius: 0 0 10px 10px;
+        }
+        .hamburger-icon { cursor: pointer; font-size: 24px; color: var(--primary-color); }
+        .top-title { font-family: 'Orbitron', sans-serif; font-size: 16px; color: var(--secondary-color); }
+        
+        /* ------------------ সাইডবার/মেনু স্টাইল ------------------ */
+        .sidebar-menu {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 1000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .sidebar-content {
+            background: var(--card-bg); padding: 20px; border-radius: 10px;
+            width: 80%; max-width: 300px; border: 2px solid var(--primary-color);
+            position: relative;
+        }
+        /* নতুন: ক্লোজ বাটন যোগ */
+        .sidebar-close-btn { 
+            position: absolute; 
+            top: 10px; 
+            right: 10px; 
+            background: var(--danger-color); 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            padding: 5px 10px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .menu-item {
+            padding: 15px; background: var(--bg-color); margin-bottom: 10px;
+            border-radius: 6px; color: var(--text-color); text-align: left;
+            cursor: pointer; transition: background 0.2s;
+            border-left: 5px solid var(--primary-color);
+        }
+        .menu-item:hover { background: var(--active-bg); }
+        .detail-info b { color: var(--primary-color); }
+        .logout-menu-btn { background-color: var(--danger-color); color: white; margin-top: 20px; padding: 10px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; }
+
+        /* ------------------ লোডিং এবং লগইন/সাইনআপ স্টাইল ------------------ */
+        #initial-loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; }
+        .loading-image-box { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; }
+        .login-box {
+            background: rgba(22, 27, 34, 0.95); padding: 30px; border-radius: 15px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.7); width: 90%; max-width: 350px;
+            text-align: center; border: 2px solid var(--primary-color); display: none; margin-top: 50px;
+        }
+        .header-image-login { width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--primary-color); margin-bottom: 15px; display: block; margin-left: auto; margin-right: auto; }
+        h2 { font-family: 'Orbitron', sans-serif; color: #fff; margin: 0 0 5px; font-size: 24px; }
+        .app-name { font-size: 10px; color: var(--secondary-color); margin-bottom: 20px; display: block; }
+        input[type="tel"], input[type="password"], input[type="number"], input[type="text"] { width: 100%; padding: 15px; margin-bottom: 20px; border: none; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: rgba(255, 255, 255, 0.05); color: #fff; }
+        .login-btn { background: var(--accent-gradient); color: #000; padding: 15px; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; width: 100%; margin-top: 10px; font-weight: bold; font-family: 'Orbitron', sans-serif; }
+        .login-bottom-links { display: flex; justify-content: space-between; margin-top: 15px; font-size: 12px; }
+        .login-bottom-links a, .login-bottom-links span { color: var(--secondary-color); cursor: pointer; text-decoration: none; }
+        
+        /* --- প্যাকেজ তথ্য বক্স --- */
+        .package-info-box {
+            background: var(--bg-color);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed var(--primary-color);
+            margin: 15px 0;
+            text-align: left;
+            font-size: 12px;
+        }
+        .package-info-box p {
+            margin: 3px 0;
+        }
+        .package-info-box strong {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* -------------------------------------- */
+
+        /* ------------------ হোমপেজ মেনু স্টাইল ------------------ */
+        #home-menu {
+            width: 95%; max-width: 400px; display: none; text-align: center;
+            padding: 15px; background: var(--card-bg); border-radius: 10px;
+            border: 1px solid var(--secondary-color);
+            margin-top: 60px;
+        }
+        .user-info-bar { background: var(--bg-color); padding: 10px; border-radius: 6px; margin-bottom: 20px; border: 1px dashed var(--primary-color); }
+        .user-info-bar p { margin: 5px 0; font-size: 14px; }
+        .user-info-bar span { color: var(--primary-color); font-weight: bold; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .package-item { background: var(--card-bg); border-radius: 10px; padding: 15px 10px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); cursor: pointer; position: relative; transition: all 0.3s ease; border: 2px solid rgba(88, 166, 255, 0.3); }
+        .package-icon { width: 80px; height: 80px; object-fit: contain; border-radius: 5px; margin-bottom: 10px; }
+        .package-name { font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--secondary-color); margin: 0; text-transform: uppercase; }
+        .package-item.locked { opacity: 0.5; cursor: not-allowed; filter: grayscale(80%); border-color: var(--danger-color); }
+        .package-item.locked::after { content: 'LOCKED'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(248, 81, 73, 0.8); color: white; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; }
+        
+        /* ------------------ গেম ভিউ স্টাইল (HACK INTERFACE) ------------------ */
+        .game-view {
+            width: 95%; max-width: 400px; display: none; text-align: center;
+            padding: 20px; background: var(--card-bg); border-radius: 10px;
+            border: 2px solid var(--primary-color); margin-top: 60px;
+        }
+        .game-view h2 { font-family: 'Orbitron', sans-serif; color: var(--primary-color); margin-top: 0; border-bottom: 2px dashed var(--secondary-color); padding-bottom: 5px; }
+        .info-box { background: var(--bg-color); padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid var(--secondary-color); text-align: left;}
+        .info-box h3 { color: var(--secondary-color); margin-top: 0; font-size: 16px; }
+        .info-box p { font-size: 14px; line-height: 1.6; }
+        .info-box b { color: var(--primary-color); }
+        
+        /* ------------------ নতুন PREDICTION PANEL স্টাইল ------------------ */
+        .new-prediction-panel {
+            background: var(--bg-color); /* Darker background */
+            border: 3px solid var(--primary-color); /* Neon border */
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3); /* Neon glow effect */
+            text-align: center;
+        }
+        .panel-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .panel-icon {
+            width: 100px; /* Adjust size */
+            height: 100px; /* Adjust size */
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--secondary-color);
+            box-shadow: 0 0 10px var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: var(--secondary-color);
+            text-shadow: 0 0 5px var(--secondary-color);
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .period-input-style {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 0; 
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(0, 255, 136, 0.05); 
+            color: #fff;
+            text-align: center;
+        }
+        /* নতুন: PREDICT বাটন স্টাইল */
+        .predict-btn {
+            margin-top: 15px; 
+            /* বাটন বড় ও কালারফুল করা হলো */
+            background: linear-gradient(45deg, #ff00ff, #00ffff); 
+            color: #000;
+            padding: 15px 10px;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff00ff;
+            transition: all 0.3s;
+        }
+        .predict-btn:hover {
+            box-shadow: 0 0 20px #00ffff;
+        }
+        /* নতুন: Predict Panel থেকে বের হওয়ার আইকন */
+        .panel-close-icon {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 24px;
+            color: var(--danger-color);
+            cursor: pointer;
+            z-index: 5;
+        }
+        /* Redefine Result Panel for a professional look */
+        .resultPanel { 
+            margin-top: 15px; 
+            padding: 25px; 
+            background: var(--card-bg); 
+            border-radius: 10px; 
+            border: 3px dashed var(--danger-color); 
+            min-height: 100px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        #resultText { 
+            font-family: 'Orbitron', sans-serif; 
+            font-size: 24px; 
+            color: var(--primary-color); 
+            text-shadow: 0 0 8px var(--primary-color); 
+            text-align: center;
+        }
+
+        .back-btn { display: block; background-color: #6c757d; color: white; padding: 10px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 20px; }
+
+        /* ------------------ ডায়ালগ/পপ-আপ স্টাইল ------------------ */
+        .admin-dialog-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.8); display: none; justify-content: center; align-items: center; 
+            z-index: 999;
+        }
+        .dialog-content { 
+            background: var(--card-bg); padding: 25px; border-radius: 10px; width: 90%; max-width: 350px; 
+            text-align: center; border: 1px solid var(--primary-color); 
+        }
+        .signal-list { max-height: 200px; overflow-y: auto; text-align: left; background: var(--bg-color); padding: 10px; border-radius: 5px; }
+        .signal-item { border-bottom: 1px dashed var(--card-bg); padding: 5px 0; font-size: 13px; }
+        .signal-item b { color: var(--primary-color); }
+        .signal-item span { display: block; font-size: 11px; color: var(--secondary-color); }
+        
+        /* Step Screen Modal (নতুন যোগ করা হয়েছে) */
+        #step-screen-modal {
+            z-index: 1001; /* মেনু থেকে উপরে থাকবে */
+        }
+        #step-screen-modal .dialog-content {
+            padding: 10px;
+            max-width: 95%; /* একটু বড় হবে */
+            width: 95%;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 50px; /* নিচের বাটনের জন্য জায়গা */
+        }
+        .step-header {
+            display: flex;
+            justify-content: space-between; /* Header elements positioning */
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--primary-color);
+            margin-bottom: 5px;
+        }
+        #step-iframe {
+            flex-grow: 1;
+            width: 100%;
+            border: none;
+            background-color: var(--bg-color); /* iframe এর ব্যাকগ্রাউন্ড অ্যাপের মতো */
+            border-radius: 5px;
+        }
+        /* কাস্টম ডিজাইন ও অবস্থানের জন্য রিসাইজ আইকন */
+        .resize-icon {
+            position: absolute;
+            bottom: 10px; /* মডালের নিচে-ডানে */
+            right: 15px; 
+            font-size: 24px;
+            color: var(--secondary-color);
+            background: var(--bg-color);
+            border: 2px solid var(--secondary-color);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+        }
+        
+        /* ------------------ নতুন: টেলিগ্রাম বাটন স্টাইল (Forgot Password এবং নতুন ডায়ালগ-এর জন্য) ------------------ */
+        .telegram-btn {
+            background: var(--telegram-color);
+            color: white;
+            font-weight: bold;
+            padding: 12px 20px;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .telegram-btn:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 10px var(--telegram-color);
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div id="initial-loader">
+        <img src="https://i.ibb.co.com/bjMSPs1D/IMG-20250715-233134-719.jpg" alt="Loading Icon" class="loading-image-box"> 
+        <p style="color: var(--primary-color); margin-top: 15px; font-family: 'Orbitron';">CONNECTING...</p>
+    </div>
+    
+    <div id="initial-dialog-modal" class="admin-dialog-modal">
+        <div class="dialog-content">
+            <h3 style="color: var(--primary-color); margin-top: 0;">গুরুত্বপূর্ণ ঘোষণা!</h3>
+            <p style="text-align: left; font-size: 14px; margin-bottom: 20px;">
+                সম্মানিত ইউজার, আমাদের সার্ভিস ব্যবহার করার জন্য ধন্যবাদ। 
+                <br><br>
+                এই Prediction Panel এর মাধ্যমে পরবর্তী পিরিয়ডের সঠিক সিগন্যাল দেওয়া হবে।
+                <br>
+                অনুগ্রহ করে নির্দেশিত নিয়ম ও স্টেপ মেনে বাজি ধরুন।
+                <br><br>
+                **মনে রাখবেন: নিয়মাবলী প্রতিটি প্যাকেজের জন্য আলাদা এবং প্যানেলের মধ্যেই সংরক্ষিত রয়েছে।**
+            </p>
+            <button class="dialog-btn" style="background: var(--primary-color); color: #000; font-weight: bold;" onclick="document.getElementById('initial-dialog-modal').style.display='none'">বুঝেছি</button>
+        </div>
+    </div>
+    
+    <div id="general-admin-modal" class="admin-dialog-modal" style="display:none;">
+        <div class="dialog-content">
+            <h3 style="color: var(--secondary-color); margin-top: 0;">অ্যাডমিনের বার্তা</h3>
+            <p id="general-admin-message-content" style="text-align: left; font-size: 14px; margin-bottom: 20px;">
+                লোড হচ্ছে...
+            </p>
+            <button class="dialog-btn" style="background: var(--primary-color); color: #000; font-weight: bold;" onclick="document.getElementById('general-admin-modal').style.display='none'">বন্ধ করুন</button>
+        </div>
+    </div>
+
+    <div id="telegram-join-modal" class="admin-dialog-modal" style="display:none;">
+        <div class="dialog-content">
+            <h3 style="color: var(--primary-color); margin-top: 0;">হ্যাক আপডেট</h3>
+            <p style="text-align: center; font-size: 15px; margin-bottom: 20px;">
+                হ্যাকের নতুন নতুন আপডেট জানার জন্য আমাদের টেলিগ্রাম চ্যানেলে জয়েন্ট হন এবং ফ্রিতে হ্যাক নেওয়ার জন্য ধন্যবাদ।
+            </p>
+            <a href="https://t.me/Game_Hacker9X9X9X" target="_blank">
+                <button class="telegram-btn">
+                    ফ্রিতে জয়েন করুন 
+                    <span style="font-size: 18px;">✈️</span>
+                </button>
+            </a>
+            <button class="dialog-btn" style="background: #6c757d; color: white; margin-top: 10px;" onclick="document.getElementById('telegram-join-modal').style.display='none'">বন্ধ করুন</button>
+        </div>
+    </div>
+    <div class="top-header" id="home-header" style="display:none;">
+        <span class="hamburger-icon" onclick="openSidebarMenu()">☰</span>
+        <span class="top-title">K10 HACK MENU</span>
+        <span style="width: 24px;"></span> 
+    </div>
+    
+    <div id="sidebar-menu" class="sidebar-menu">
+        <div class="sidebar-content">
+            <h3 style="color: var(--secondary-color); margin-top: 0;">মেনু</h3>
+            <button class="sidebar-close-btn" onclick="closeSidebarMenu()">✖</button> <div class="menu-item" onclick="showUserDetailsModal(); closeSidebarMenu();">
+                👤 একাউন্টের সব তথ্য দেখুন
+            </div>
+            
+            <div class="menu-item" onclick="showStepScreenModal(); closeSidebarMenu();"> 
+                📜 স্টেপ তৈরি করুন 
+            </div>
+            
+            <div class="menu-item" onclick="showForgotPassword(); closeSidebarMenu();">
+                ❓ পাসওয়ার্ড ভুলে গিয়েছেন?
+            </div>
+            <div class="menu-item" onclick="showPasswordChangeModal(true); closeSidebarMenu();">
+                🔐 পাসওয়ার্ড পরিবর্তন করুন
+            </div>
+            <div class="menu-item" onclick="showSignalHistoryModal(); closeSidebarMenu();">
+                ⏱️ সিগন্যাল হিস্টরি দেখুন
+            </div>
+            <button class="logout-menu-btn" style="margin-top: 20px;" onclick="handleUserLogout()">LOGOUT</button>
+        </div>
+    </div>
+    
+    <div id="user-details-modal" class="admin-dialog-modal">
+        <div class="dialog-content">
+            <h3 style="color: var(--primary-color); margin-top: 0;">একাউন্টের সব তথ্য</h3>
+            <div class="detail-info">
+                <p><b>নাম:</b> <span id="user-detail-name">N/A</span></p>
+                <p><b>মোবাইল:</b> <span id="user-detail-mobile">N/A</span></p>
+                <p><b>গেম আইডি:</b> <span id="user-detail-gameid">N/A</span></p>
+                <p><b>পাসওয়ার্ড:</b> <span id="user-detail-password">●●●●●●</span></p> <p><b>প্যাকেজ সংখ্যা:</b> <span id="user-detail-package-count">N/A</span></p>
+                <p style="margin-top: 10px;">**গুরুত্বপূর্ণ: পাসওয়ার্ড গোপন রাখুন।**</p>
+            </div>
+            <button class="dialog-btn dialog-close-btn" style="background: #6c757d; color: white;" onclick="document.getElementById('user-details-modal').style.display='none'">বন্ধ করুন</button>
+        </div>
+    </div>
+    
+    <div id="step-screen-modal" class="admin-dialog-modal">
+        <div class="dialog-content" id="step-modal-content">
+            <div class="step-header">
+                <h3 style="color: var(--primary-color); margin: 0;">নির্দেশিকা স্টেপ</h3>
+                <button class="dialog-btn" style="background: var(--danger-color); color: white;" onclick="document.getElementById('step-screen-modal').style.display='none'">
+                    বন্ধ করুন 
+                </button>
+            </div>
+            <iframe id="step-iframe" src="http://hgnice9.top/step" allowfullscreen></iframe>
+            <span class="resize-icon" onclick="toggleStepScreenSize()">↕️</span> 
+        </div>
+    </div>
+    <div id="password-change-modal" class="admin-dialog-modal">
+        <div class="dialog-content">
+            <h3 id="pc-title" style="color: var(--primary-color); margin-top: 0;">Change Password</h3>
+            <p id="pc-error" style="color: var(--danger-color); font-size: 12px; margin-bottom: 10px;"></p>
+
+            <input type="password" id="pcAdminPass" placeholder="Enter Admin Provided Password" required>
+            <input type="password" id="pcNewPass" placeholder="Enter New Password" required>
+
+            <button class="login-btn" onclick="handlePasswordChange()">Password Change</button>
+            <button class="dialog-btn dialog-close-btn" style="background: #6c757d; color: white; margin-top: 10px;" onclick="document.getElementById('password-change-modal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+
+    <div id="signal-history-modal" class="admin-dialog-modal">
+        <div class="dialog-content">
+            <h3 style="color: var(--primary-color); margin-top: 0;">⏱️ সিগন্যাল হিস্টরি</h3>
+            <div id="signal-list" class="signal-list">
+                <p style="text-align: center; color: var(--secondary-color);">কোনো সিগন্যাল রেকর্ড পাওয়া যায়নি।</p>
+            </div>
+            <button class="dialog-btn dialog-close-btn" style="background: #6c757d; color: white;" onclick="document.getElementById('signal-history-modal').style.display='none'">বন্ধ করুন</button>
+        </div>
+    </div>
+    
+    <div id="forgot-password-modal" class="admin-dialog-modal">
+        <div class="dialog-content">
+            <h3 style="color: var(--primary-color); margin-top: 0;">❓ পাসওয়ার্ড রিসেট সহায়তা</h3>
+            <p id="fp-message" style="margin: 15px 0; font-size: 15px; color: var(--text-color);">লোড হচ্ছে...</p>
+            
+            <a id="fp-telegram-link" href="https://t.me/tambirfrom" target="_blank">
+                <button class="telegram-btn">
+                    টেলিগ্রাম চ্যানেলে জয়েন করুন
+                    <span style="font-size: 18px;">✈️</span>
+                </button>
+            </a>
+            
+            <button class="dialog-btn dialog-close-btn" style="background: #6c757d; color: white; margin-top: 10px;" onclick="document.getElementById('forgot-password-modal').style.display='none'">বন্ধ করুন</button>
+        </div>
+    </div>
+    
+    <div class="login-box" id="signup-view" style="display: none; margin-top: 60px;">
+        <img src="https://i.ibb.co.com/Jw408fSM/IMG-20250715-233139-868.jpg" alt="Sign Up Icon" class="header-image-login"> 
+        <h2>USER SIGN UP</h2>
+        <span class="app-name">NEW USER REGISTRATION</span>
+
+        <p id="signup-error" style="color: var(--danger-color); font-size: 12px; margin-bottom: 10px;"></p>
+        
+        <input type="text" id="signupName" placeholder="আপনার পুরো নাম" required>
+        <input type="tel" id="signupMobile" placeholder="মোবাইল নাম্বার (লগইন আইডি)" required inputmode="numeric">
+        <input type="password" id="signupPassword" placeholder="পাসওয়ার্ড সেট করুন" required>
+        <input type="password" id="signupConfirmPassword" placeholder="পাসওয়ার্ড নিশ্চিত করুন" required>
+        <input type="text" id="signupGameID" placeholder="আপনার Game ID (ঐচ্ছিক)" required>
+        
+        <input type="number" id="signupAmount" placeholder="পেমেন্টের পরিমাণ (টাকা)" required inputmode="numeric">
+        <input type="text" id="signupTransactionId" placeholder="পেমেন্ট ট্রানজেকশন আইডি" required>
+
+        <div id="package-info-box-signup" class="package-info-box">
+            </div>
+
+        <div id="package-count-display-signup" style="text-align: left; margin-top: -10px; margin-bottom: 15px; font-size: 14px; color: var(--secondary-color);">
+            আপনার পেমেন্ট অনুযায়ী আপনি **০ টি** প্যাকেজের জন্য অনুরোধ করছেন।
+        </div>
+        
+        <div class="login-bottom-links" style="justify-content: flex-end;">
+            <span onclick="showView('login-view')">ইতিমধ্যে একাউন্ট আছে? **লগইন করুন**</span>
+        </div>
+
+        <button class="login-btn" onclick="handleUserSignup()">রেজিস্টার করুন</button>
+    </div>
+
+    <div class="login-box" id="login-view">
+        <img src="https://i.ibb.co.com/Jw408fSM/IMG-20250715-233139-868.jpg" alt="Login Icon" class="header-image-login"> 
+        <h2>USER LOGIN</h2>
+        <span class="app-name">K10 WINGO GAME HACK</span>
+
+        <p id="login-error" class="error-message" style="color: var(--danger-color); font-size: 12px; margin-bottom: 10px;"></p>
+        
+        <input type="tel" id="loginMobile" placeholder="মোবাইল নাম্বার" required inputmode="numeric">
+        <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড" required>
+
+        <div id="package-info-box-login" class="package-info-box">
+            </div>
+        
+        <div class="login-bottom-links">
+            <a onclick="showForgotPassword()">Forgot Password?</a>
+            <span onclick="showView('signup-view')">Sign Up <span style="font-size: 16px; vertical-align: middle;">✍️</span></span>
+            <span onclick="showPasswordChangeModal(false)">Pass Change <span style="font-size: 16px; vertical-align: middle;">⚙️</span></span>
+        </div>
+
+        <button class="login-btn" onclick="handleUserLogin()">লগইন করুন</button>
+    </div>
+    
+    <div id="suspended-view" style="display: none; text-align: center; max-width: 90%; color: var(--text-color);">
+        <img src="https://i.ibb.co.com/8gXg3gSr/20251018-010433-removebg-preview.png" alt="Blocked Icon" style="width: 150px; height: auto; border-radius: 10px;">
+        <h3>ACCOUNT SUSPENDED</h3>
+        <p style="color: var(--text-color); max-width: 80%;">আপনি নিয়ম ও রুলস ভেঙেছেন, এজন্য আপনার অ্যাকাউন্ট সাসপেন্ড করা হয়েছে।</p>
+        <button class="login-btn" style="background-color: var(--danger-color);" onclick="handleUserLogout()">ফিরে যান</button>
+    </div>
+
+    <div id="home-menu">
+        <div class="user-info-bar">
+            <p>Welcome, <span id="display-name">User</span></p>
+            <p>ID: <span id="display-userID">N/A</span></p>
+            <p>Package Count: <span id="package-count">0</span></p>
+        </div>
+        
+        <h3 style="color: var(--primary-color); font-family: 'Orbitron';">SELECT HACK PACKAGE</h3>
+
+        <div class="menu-grid">
+            
+            <div id="package-1" class="package-item" data-target="game-wingo-view" data-index="1" onclick="handlePackageClick(this)">
+                <img src="https://i.ibb.co.com/N2SRyrrP/wingo.jpg" alt="Wingo" class="package-icon">
+                <p class="package-name">WINGO</p>
+            </div>
+            
+            <div id="package-2" class="package-item" data-target="game-k3-view" data-index="2" onclick="handlePackageClick(this)">
+                <img src="https://i.ibb.co.com/Xr2Q1Y0s/1764453372758.png" alt="K3 Lottery" class="package-icon">
+                <p class="package-name">K3 LOTTERY</p>
+            </div>
+            
+            <div id="package-3" class="package-item" data-target="game-wingo30sec-view" data-index="3" onclick="handlePackageClick(this)">
+                <img src="https://i.ibb.co.com/TBgjBPww/IMG-20251203-015944-292.jpg" alt="WINGO 30SEC" class="package-icon">
+                <p class="package-name">WINGO 30SEC</p>
+            </div>
+
+            <div id="package-4" class="package-item" data-target="game-trx-view" data-index="4" onclick="handlePackageClick(this)">
+                <img src="https://i.ibb.co.com/vxzzj3pt/1764453472429.png" alt="TRX Wingo" class="package-icon">
+                <p class="package-name">TRX WINGO</p>
+            </div>
+        </div>
+        
+        <button class="logout-menu-btn" onclick="handleUserLogout()">LOGOUT</button>
+    </div>
+    
+    <div id="game-wingo-view" class="game-view">
+        <h2><span style="color: var(--secondary-color);">WINGO</span> HACK INTERFACE</h2>
+        
+        <div class="new-prediction-panel" style="position: relative;">
+            <span class="panel-close-icon" onclick="showView('home-menu')">✖</span> <div class="panel-header">
+                <img src="https://i.ibb.co.com/6JNKp7kb/IMG-20250715-233132-101.jpg" alt="Prediction Icon" class="panel-icon">
+                <h3 class="panel-title">WINGO PREDICTION PANEL</h3>
+            </div>
+            
+            <input type="number" id="wingo-periodNoInput" placeholder="পিরিয়ড নাম্বার লিখুন (যেমন: 20240101001)" inputmode="numeric" class="period-input-style">
+            
+            <button class="predict-btn" onclick="getSignal('WINGO', 'wingo')">
+                GET HACK SIGNAL
+            </button>
+            
+            <div id="wingo-resultPanel" class="resultPanel">
+                <p id="wingo-resultText">Waiting for Signal...</p>
+            </div>
+        </div>
+        <button class="back-btn" onclick="showView('home-menu')">◀ Go Back to Menu</button>
+    </div>
+
+    <div id="game-k3-view" class="game-view">
+        <h2><span style="color: var(--secondary-color);">K3 LOTTERY</span> HACK INTERFACE</h2>
+
+        <div class="new-prediction-panel" style="position: relative;">
+            <span class="panel-close-icon" onclick="showView('home-menu')">✖</span> <div class="panel-header">
+                <img src="https://i.ibb.co.com/6JNKp7kb/IMG-20250715-233132-101.jpg" alt="Prediction Icon" class="panel-icon">
+                <h3 class="panel-title">K3 LOTTERY PREDICTION PANEL</h3>
+            </div>
+            
+            <input type="number" id="k3-periodNoInput" placeholder="পিরিয়ড নাম্বার লিখুন (যেমন: 20240101001)" inputmode="numeric" class="period-input-style">
+            
+            <button class="predict-btn" onclick="getSignal('K3', 'k3')">
+                GET HACK SIGNAL
+            </button>
+            
+            <div id="k3-resultPanel" class="resultPanel">
+                <p id="k3-resultText">Waiting for Signal...</p>
+            </div>
+        </div>
+        <button class="back-btn" onclick="showView('home-menu')">◀ Go Back to Menu</button>
+    </div>
+
+    <div id="game-wingo30sec-view" class="game-view">
+        <h2><span style="color: var(--secondary-color);">WINGO 30SEC</span> HACK INTERFACE</h2>
+
+        <div class="new-prediction-panel" style="position: relative;">
+            <span class="panel-close-icon" onclick="showView('home-menu')">✖</span> <div class="panel-header">
+                <img src="https://i.ibb.co.com/6JNKp7kb/IMG-20250715-233132-101.jpg" alt="Prediction Icon" class="panel-icon">
+                <h3 class="panel-title">WINGO 30SEC PREDICTION PANEL</h3>
+            </div>
+            
+            <input type="number" id="wingo30sec-periodNoInput" placeholder="পিরিয়ড নাম্বার লিখুন (যেমন: 20240101001)" inputmode="numeric" class="period-input-style">
+            
+            <button class="predict-btn" onclick="getSignal('WINGO 30SEC', 'wingo30sec')">
+                GET HACK SIGNAL
+            </button>
+            
+            <div id="wingo30sec-resultPanel" class="resultPanel">
+                <p id="wingo30sec-resultText">Waiting for Signal...</p>
+            </div>
+        </div>
+        <button class="back-btn" onclick="showView('home-menu')">◀ Go Back to Menu</button>
+    </div>
+
+    <div id="game-trx-view" class="game-view">
+        <h2><span style="color: var(--secondary-color);">TRX WINGO</span> HACK INTERFACE</h2>
+
+        <div class="new-prediction-panel" style="position: relative;">
+            <span class="panel-close-icon" onclick="showView('home-menu')">✖</span> <div class="panel-header">
+                <img src="https://i.ibb.co.com/6JNKp7kb/IMG-20250715-233132-101.jpg" alt="Prediction Icon" class="panel-icon">
+                <h3 class="panel-title">TRX WINGO PREDICTION PANEL</h3>
+            </div>
+            
+            <input type="number" id="trx-periodNoInput" placeholder="পিরিয়ড নাম্বার লিখুন (যেমন: 20240101001)" inputmode="numeric" class="period-input-style">
+            
+            <button class="predict-btn" onclick="getSignal('TRX', 'trx')">
+                GET HACK SIGNAL
+            </button>
+            
+            <div id="trx-resultPanel" class="resultPanel">
+                <p id="trx-resultText">Waiting for Signal...</p>
+            </div>
+        </div>
+        <button class="back-btn" onclick="showView('home-menu')">◀ Go Back to Menu</button>
+    </div>
+
+    <script>
+        
+        // ------------------ ১. Firebase Setup (Verified Config) ------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhN1zJsZhkHhxzFCtKK9dK8JbSukDoO2U", 
+            authDomain: "k10-wingo-game-hack.firebaseapp.com", 
+            databaseURL: "https://k10-wingo-game-hack-default-rtdb.firebaseio.com", 
+            projectId: "k10-wingo-game-hack", 
+            storageBucket: "k10-wingo-game-hack.firebasestorage.app"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const auth = firebase.auth(); 
+        const database = firebase.database(); 
+        
+        // ------------------ ২. প্যাকেজ মূল্য নিয়ন্ত্রণ ------------------
+        let PACKAGE_PRICES = {
+            '1': 400,
+            '2': 700,
+            '3': 1100,
+            '4': 1500
+        };
+        
+        // **নতুন**: তৃতীয় ডায়ালগের জন্য হার্ডকোড করা মেসেজ ও লিংক 
+        const THIRD_DIALOG_MESSAGE = "হ্যাকের নতুন নতুন আপডেট জানার জন্য আমাদের টেলিগ্রাম চ্যানেলে জয়েন্ট হন এবং ফ্রিতে হ্যাক নেওয়ার জন্য ধন্যবাদ।";
+        const THIRD_DIALOG_LINK = "https://t.me/Game_Hacker9X9X9X";
+        const FORGOT_PASSWORD_LINK = "https://t.me/tambirfrom"; // পরিবর্তিত লিংক
+
+        function fetchPackagePrices() {
+            database.ref('app_settings/package_prices').once('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    PACKAGE_PRICES = snapshot.val();
+                }
+                updatePackageInfoDisplay(); 
+            });
+        }
+        
+        function updatePackageInfoDisplay() {
+            let infoHTML = '<strong>💰 প্যাকেজ মূল্য তালিকা:</strong>';
+            const sortedPackages = Object.keys(PACKAGE_PRICES).sort((a, b) => parseInt(a) - parseInt(b));
+
+            sortedPackages.forEach(key => {
+                infoHTML += `<p>• ${key}টি প্যাকেজ: <strong>${PACKAGE_PRICES[key]} টাকা</strong></p>`;
+            });
+
+            const infoBoxSignup = document.getElementById('package-info-box-signup');
+            if (infoBoxSignup) {
+                infoBoxSignup.innerHTML = infoHTML;
+            }
+            const infoBoxLogin = document.getElementById('package-info-box-login');
+            if (infoBoxLogin) {
+                infoBoxLogin.innerHTML = infoHTML;
+            }
+
+            handleAmountInput(); 
+        }
+
+        function getPackageCountByAmount(amount) {
+            let count = 0;
+            const amountNum = parseInt(amount);
+            if (isNaN(amountNum) || amountNum <= 0) return 0;
+
+            const sortedPackages = Object.keys(PACKAGE_PRICES).sort((a, b) => b - a);
+
+            for (const key of sortedPackages) {
+                if (amountNum >= PACKAGE_PRICES[key]) {
+                    count = parseInt(key);
+                    break; 
+                }
+            }
+            return count;
+        }
+
+        function handleAmountInput() {
+            const amountInput = document.getElementById('signupAmount');
+            const displayElement = document.getElementById('package-count-display-signup');
+
+            if (amountInput && displayElement) {
+                const amount = amountInput.value.trim();
+                const requestedPackageCount = getPackageCountByAmount(amount);
+                
+                let textColor = 'var(--secondary-color)';
+                let message = `আপনার পেমেন্ট অনুযায়ী আপনি **${requestedPackageCount} টি** প্যাকেজের জন্য অনুরোধ করছেন।`;
+
+                if (requestedPackageCount === 0 && amount !== "") {
+                    const minPrice = PACKAGE_PRICES['1'] || 400;
+                    textColor = 'var(--danger-color)';
+                    message = `প্যাকেজের সর্বনিম্ন দামের (${minPrice} টাকা) চেয়ে কম। আপনি **০ টি** প্যাকেজের জন্য অনুরোধ করছেন।`;
+                }
+
+                displayElement.style.color = textColor;
+                displayElement.innerHTML = message;
+            }
+        }
+        // ------------------------------------------------------------------
+
+        function showView(viewId) {
+            const views = ['login-view', 'signup-view', 'home-menu', 'suspended-view', 'game-wingo-view', 'game-k3-view', 'game-wingo30sec-view', 'game-trx-view']; // 5D LOTTERY পরিবর্তিত
+            views.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.display = (id === viewId) ? 'block' : 'none';
+                }
+            });
+
+            const header = document.getElementById('home-header');
+            if (header) {
+                header.style.display = (viewId === 'home-menu' || viewId.startsWith('game-')) ? 'flex' : 'none';
+            }
+        }
+        
+        function showInitialDialog() {
+            const dialog = document.getElementById('initial-dialog-modal');
+            if (dialog) {
+                dialog.style.display = 'flex';
+            }
+        }
+
+        function loadAdminMessages() {
+            database.ref('app_settings').once('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    const settings = snapshot.val();
+                    
+                    // ২য় পরিবর্তন: Forgot Password Link আপডেট
+                    const fpMessage = document.getElementById('fp-message');
+                    const fpLink = document.getElementById('fp-telegram-link');
+                    
+                    if (fpMessage) {
+                        fpMessage.innerHTML = settings.telegram_message || 'পাসওয়ার্ড সংক্রান্ত যেকোনো সহায়তার জন্য টেলিগ্রাম চ্যানেলে যোগাযোগ করুন।'; 
+                    }
+                    if (fpLink) {
+                        fpLink.href = FORGOT_PASSWORD_LINK; 
+                    }
+                    
+                    const generalDialogContent = document.getElementById('general-admin-message-content');
+                    
+                    // মেসেজ প্রদর্শনের ক্রম (৩, ২, ১)
+                    if (generalDialogContent && settings.dialog_messages && settings.dialog_messages.general_message_3) { 
+                        generalDialogContent.innerHTML = settings.dialog_messages.general_message_3;
+                        showGeneralAdminMessage(); 
+                    } else if (generalDialogContent && settings.dialog_messages && settings.dialog_messages.general_message_2) {
+                         generalDialogContent.innerHTML = settings.dialog_messages.general_message_2;
+                         showGeneralAdminMessage(); 
+                    } else if (generalDialogContent && settings.dialog_messages && settings.dialog_messages.general_message_1) {
+                         generalDialogContent.innerHTML = settings.dialog_messages.general_message_1;
+                         showGeneralAdminMessage(); 
+                    }
+                    
+                    // ১ম পরিবর্তন: ৩য় মেসেজ (Telegram Join) চেক ও প্রদর্শন
+                    showTelegramJoinModal(); 
+                }
+            });
+        }
+        
+        function showGeneralAdminMessage() {
+            const dialog = document.getElementById('general-admin-modal');
+            if (dialog) {
+                dialog.style.display = 'flex';
+                // নিশ্চিত করুন ৩য় মেসেজটি যাতে এর উপর না আসে
+                document.getElementById('telegram-join-modal').style.display = 'none'; 
+            }
+        }
+        
+        // নতুন: টেলিগ্রাম জয়েন মডাল দেখানোর ফাংশন
+        function showTelegramJoinModal() {
+            const dialog = document.getElementById('telegram-join-modal');
+            const isShown = localStorage.getItem('telegramJoinModalShown');
+
+            // যদি এটি ইতিমধ্যে একবার দেখানো না হয়ে থাকে তবেই দেখাবে
+            if (dialog && isShown !== 'true') {
+                setTimeout(() => {
+                    dialog.style.display = 'flex';
+                    localStorage.setItem('telegramJoinModalShown', 'true');
+                }, 1000); // ১ সেকেন্ড পর দেখাবে
+            }
+        }
+        
+        function openSidebarMenu() {
+            document.getElementById('sidebar-menu').style.display = 'flex';
+        }
+        function closeSidebarMenu() {
+            document.getElementById('sidebar-menu').style.display = 'none';
+        }
+        
+        function showUserDetailsModal() {
+            const mobile = localStorage.getItem('currentUserMobile');
+            if (mobile) {
+                database.ref(`users/${mobile}`).once('value', (snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        document.getElementById('user-detail-name').innerText = userData.name || 'N/A';
+                        document.getElementById('user-detail-mobile').innerText = userData.mobile || 'N/A';
+                        document.getElementById('user-detail-gameid').innerText = userData.gameid || 'N/A';
+                        // পাসওয়ার্ড ডট ডট
+                        document.getElementById('user-detail-password').innerText = '●●●●●●'; 
+                        document.getElementById('user-detail-package-count').innerText = userData.package_count || '0';
+                        document.getElementById('user-details-modal').style.display='flex';
+                    } else {
+                        alert("ইউজার ডেটা লোড করা যায়নি।");
+                    }
+                });
+            } else {
+                 alert("দয়া করে আবার লগইন করুন।");
+            }
+        }
+        
+        // নতুন: স্টেপ স্ক্রিন মডাল ফাংশন
+        function showStepScreenModal() {
+             document.getElementById('step-screen-modal').style.display='flex';
+             // নিশ্চিত করুন iframe ঠিকভাবে লোড হচ্ছে
+             document.getElementById('step-iframe').src = "http://hgnice9.top/step";
+        }
+        
+        // সংশোধিত: স্টেপ স্ক্রিন ছোট/বড় করার ফাংশন
+        let isStepScreenMaximized = false;
+        function toggleStepScreenSize() {
+            const modalContent = document.getElementById('step-modal-content');
+            const resizeIcon = document.querySelector('#step-screen-modal .resize-icon');
+
+            if (isStepScreenMaximized) {
+                // Restore to small size
+                modalContent.style.maxWidth = '95%';
+                modalContent.style.width = '95%';
+                modalContent.style.height = '80vh';
+                resizeIcon.innerHTML = '↕️'; // বড় করার আইকন
+                isStepScreenMaximized = false;
+            } else {
+                // Maximize
+                modalContent.style.maxWidth = '100%';
+                modalContent.style.width = '100%';
+                modalContent.style.height = '100vh';
+                resizeIcon.innerHTML = '缩小'; // ছোট করার টেক্সট
+                isStepScreenMaximized = true;
+            }
+        }
+
+
+        function showForgotPassword() {
+            document.getElementById('forgot-password-modal').style.display='flex';
+        }
+        function showPasswordChangeModal(isFromMenu) {
+            document.getElementById('password-change-modal').style.display='flex';
+        }
+        function handlePasswordChange() {
+            alert("পাসওয়ার্ড পরিবর্তনের লজিক এখানে যুক্ত করুন।");
+        }
+        function showSignalHistoryModal() {
+            document.getElementById('signal-history-modal').style.display='flex';
+        }
+        
+        // ------------------ Sign Up লজিক ------------------
+        function handleUserSignup() {
+            const name = document.getElementById('signupName').value.trim();
+            const mobile = document.getElementById('signupMobile').value.trim();
+            const password = document.getElementById('signupPassword').value.trim();
+            const confirmPassword = document.getElementById('signupConfirmPassword').value.trim();
+            const gameId = document.getElementById('signupGameID').value.trim();
+            const amount = document.getElementById('signupAmount').value.trim(); 
+            const transactionId = document.getElementById('signupTransactionId').value.trim(); 
+            
+            const signupError = document.getElementById('signup-error');
+
+            if (!name || mobile.length < 10 || password.length < 6 || password !== confirmPassword || !amount || !transactionId || isNaN(parseInt(amount))) {
+                signupError.style.color = 'var(--danger-color)';
+                signupError.innerText = 'সব তথ্য পূরণ করুন, পাসওয়ার্ড নিশ্চিত করুন (কমপক্ষে ৬ অক্ষর), এবং পেমেন্টের পরিমাণ ও ট্রানজেকশন আইডি দিন।';
+                return;
+            }
+            
+            const requestedPackageCount = getPackageCountByAmount(amount);
+
+            if (requestedPackageCount === 0) {
+                signupError.style.color = 'var(--danger-color)';
+                signupError.innerText = `প্যাকেজের সর্বনিম্ন দামের (${PACKAGE_PRICES['1'] || '400'} টাকা) থেকে কম পেমেন্ট করেছেন। সঠিক পরিমাণে পেমেন্ট করুন।`;
+                return;
+            }
+            
+            signupError.style.color = 'var(--secondary-color)';
+            signupError.innerText = 'রেজিস্ট্রেশন প্রক্রিয়া চলছে...';
+            
+            const emailForAuth = `${mobile}@k10hack.com`; 
+            
+            // Check if user already exists in DB (in case Firebase Auth failed previously)
+            database.ref(`users/${mobile}`).once('value').then(snapshot => {
+                if (snapshot.exists()) {
+                    signupError.style.color = 'var(--danger-color)';
+                    signupError.innerText = 'এই মোবাইল নাম্বারটি দিয়ে আগেই রেজিস্টার করা হয়েছে। লগইন করুন।';
+                    return;
+                }
+            
+                auth.createUserWithEmailAndPassword(emailForAuth, password)
+                    .then((userCredential) => {
+                        const user = userCredential.user;
+                        
+                        const newUserRef = database.ref(`users/${mobile}`);
+
+                        const userData = {
+                            uid: user.uid, 
+                            mobile: mobile,
+                            password: password, 
+                            name: name,
+                            gameid: gameId || 'N/A',
+                            package_count: 0, 
+                            status: 'pending', 
+                            expiry_timestamp: null, 
+                            registration_timestamp: firebase.database.ServerValue.TIMESTAMP,
+                            payment: {
+                                amount: parseInt(amount), 
+                                transaction_id: transactionId,
+                                requested_packages: requestedPackageCount 
+                            }
+                        };
+
+                        return newUserRef.set(userData).then(() => {
+                            signupError.style.color = 'var(--primary-color)';
+                            signupError.innerText = 'রেজিস্ট্রেশন সফল! অ্যাডমিনের অনুমোদনের জন্য অপেক্ষা করুন। এখন লগইন ভিউতে যান।';
+                            
+                            setTimeout(() => { showView('login-view'); }, 2000);
+                        });
+                    })
+                    .catch((error) => {
+                        signupError.style.color = 'var(--danger-color)';
+                        if (error.code === 'auth/email-already-in-use') {
+                            signupError.innerText = 'এই মোবাইল নাম্বারটি দিয়ে আগেই রেজিস্টার করা হয়েছে।';
+                        } else if (error.code === 'auth/weak-password') {
+                            signupError.innerText = 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে।';
+                        } else {
+                            signupError.innerText = `রেজিস্ট্রেশন ব্যর্থ: ${error.message}`;
+                        }
+                    });
+            }).catch(error => {
+                signupError.style.color = 'var(--danger-color)';
+                signupError.innerText = `ডেটাবেস ত্রুটি: ${error.message}`;
+            });
+        }
+        
+        // ------------------ Login লজিক ------------------
+        function handleUserLogin() {
+            const mobile = document.getElementById('loginMobile').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const loginError = document.getElementById('login-error');
+
+            if (mobile.length < 10 || password.length === 0) {
+                loginError.style.color = 'var(--danger-color)';
+                loginError.innerText = 'মোবাইল বা পাসওয়ার্ড ভুল।';
+                return;
+            }
+
+            loginError.style.color = 'var(--secondary-color)';
+            loginError.innerText = 'লগইন যাচাই করা হচ্ছে...';
+            
+            const emailForAuth = `${mobile}@k10hack.com`; 
+
+            auth.signInWithEmailAndPassword(emailForAuth, password)
+                .then((userCredential) => {
+                    const userRef = database.ref(`users/${mobile}`);
+
+                    userRef.once('value', (snapshot) => {
+                        const userData = snapshot.val();
+                        
+                        if (!userData) {
+                            loginError.style.color = 'var(--danger-color)';
+                            loginError.innerText = 'এই ইউজার ডেটাবেসে পাওয়া যায়নি। অনুগ্রহ করে সাইন আপ করুন।';
+                            auth.signOut(); 
+                            setTimeout(() => { showView('signup-view'); }, 1500);
+                            return;
+                        }
+                        
+                        const currentTime = Date.now();
+                        const expiryTime = userData.expiry_timestamp;
+
+                        if (userData.status === 'pending') {
+                            loginError.style.color = 'var(--danger-color)';
+                            loginError.innerText = 'এডমিন আপনার তথ্য যাচাই করেনি। অনুগ্রহ করে অপেক্ষা করুন।';
+                            auth.signOut(); 
+                            return;
+                        }
+                        
+                        if (userData.status === 'suspended') {
+                            loginError.innerText = 'Account Suspended!';
+                            auth.signOut(); 
+                            setTimeout(() => { showView('suspended-view'); }, 500);
+                            return;
+                        } 
+                        
+                        // Check for expiry only if active
+                        if (userData.status === 'active' && expiryTime && currentTime > expiryTime) {
+                            loginError.style.color = 'var(--danger-color)';
+                            loginError.innerText = 'আপনার সময় শেষ! আপনার অ্যাকাউন্ট বাতিল করা হয়েছে। আবার সাইন-আপ করুন।';
+                            auth.signOut(); 
+                            setTimeout(() => { showView('signup-view'); }, 2000);
+                            return;
+                        }
+                        
+                        // Login successful
+                        localStorage.setItem('currentUserMobile', mobile);
+                        
+                        document.getElementById('display-name').innerText = userData.name || 'User';
+                        document.getElementById('display-userID').innerText = userData.gameid || 'N/A';
+                        document.getElementById('package-count').innerText = userData.package_count || '0';
+                        
+                        updatePackageLocks(userData.package_count);
+                        
+                        loginError.style.color = 'var(--primary-color)';
+                        loginError.innerText = 'লগইন সফল!';
+
+                        setTimeout(() => { showView('home-menu'); }, 500);
+                    });
+
+                })
+                .catch((error) => {
+                    loginError.style.color = 'var(--danger-color)';
+                    if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+                        loginError.innerText = 'ভুল মোবাইল বা পাসওয়ার্ড!';
+                    } else {
+                        loginError.innerText = `লগইন ব্যর্থ: ${error.message}`;
+                    }
+                });
+        }
+
+        function handleUserLogout() {
+            auth.signOut(); 
+            localStorage.removeItem('currentUserMobile');
+            showView('login-view');
+        }
+        
+        function handlePackageClick(element) {
+            const packageItem = element.closest('.package-item');
+            if (packageItem.classList.contains('locked')) {
+                alert("এই প্যাকেজটি আপনার জন্য লক করা আছে। প্যাকেজ আনলক করতে অ্যাডমিনের সাথে যোগাযোগ করুন।");
+                return;
+            }
+            const targetView = element.getAttribute('data-target');
+            showView(targetView);
+        }
+
+        function updatePackageLocks(count) {
+            const packages = [
+                document.getElementById('package-1'),
+                document.getElementById('package-2'),
+                document.getElementById('package-3'), // WINGO 30SEC
+                document.getElementById('package-4')
+            ];
+            
+            for (let i = 0; i < packages.length; i++) {
+                if (packages[i]) {
+                    if (count >= (i + 1)) {
+                        packages[i].classList.remove('locked');
+                    } else {
+                        packages[i].classList.add('locked');
+                    }
+                }
+            }
+        }
+
+        // ------------------ সংশোধিত সিগন্যাল লজিক ------------------
+        function getSignal(gameName, gameId) {
+            const periodNoInput = document.getElementById(`${gameId}-periodNoInput`);
+            const periodNo = periodNoInput ? periodNoInput.value.trim() : '';
+            const resultTextElement = document.getElementById(`${gameId}-resultText`);
+            
+            if (!periodNo) {
+                alert("অনুগ্রহ করে Period No. লিখুন।");
+                return;
+            }
+            
+            const packageIndex = (gameId === 'wingo' ? 1 : gameId === 'k3' ? 2 : gameId === 'wingo30sec' ? 3 : gameId === 'trx' ? 4 : 0);
+            const packageElement = document.getElementById(`package-${packageIndex}`);
+            if (packageElement && packageElement.classList.contains('locked')) {
+                alert("এই প্যাকেজটি অ্যাক্সেস করার অনুমতি আপনার নেই।");
+                return;
+            }
+
+            resultTextElement.innerHTML = `<span style="color: var(--secondary-color);">CONNECTING TO HACK SERVER...</span>`;
+            
+            setTimeout(() => {
+                let finalSignal = '';
+                let colorStyle = '';
+                
+                // --- গেম অনুযায়ী কাস্টম সিগন্যাল লজিক ---
+                if (gameId === 'wingo' || gameId === 'trx' || gameId === 'wingo30sec') { // WINGO, TRX WINGO, এবং নতুন WINGO 30SEC এর জন্য একই লজিক
+                    // WINGO & TRX WINGO (যেমন: 7 Big 🔴, 2 Small 🟢)
+                    const number = Math.floor(Math.random() * 10); // 0-9
+                    const size = number >= 5 ? 'Big' : 'Small';
+                    let colorEmoji;
+                    
+                    if (number === 0 || number === 5) {
+                        // 0 and 5 are mixed results (Red + Violet or Green + Violet)
+                        colorEmoji = Math.random() < 0.5 ? '🔴' : '🟢'; 
+                        colorStyle = `color: violet;`; 
+                    } else if (number % 2 === 0) {
+                        colorEmoji = '🟢';
+                        colorStyle = `color: var(--primary-color);`; // Neon Green
+                    } else {
+                        colorEmoji = '🔴';
+                        colorStyle = `color: var(--danger-color);`; // Neon Red
+                    }
+                    
+                    // Output format: Number Size ColorEmoji
+                    finalSignal = `<span style="font-size: 40px; ${colorStyle}; font-weight: bold;">${number} ${size} ${colorEmoji}</span>`;
+                    
+                } else if (gameId === 'k3') {
+                    // K3 LOTTERY (যেমন: K3 12 Big, K3 4 Small Odd)
+                    const sum = Math.floor(Math.random() * 16) + 3; // 3-18
+                    const size = sum >= 11 ? 'Big' : 'Small';
+                    const parity = sum % 2 === 0 ? 'Even' : 'Odd';
+                    
+                    // Output format: K3 Sum | Size Parity
+                    finalSignal = `<span style="font-size: 32px; color: var(--secondary-color); font-weight: bold;">K3 ${sum} | ${size} ${parity}</span>`;
+                    colorStyle = `color: var(--secondary-color);`;
+                    
+                }
+
+                // --- ফলাফলের ডিসপ্লে ---
+                const finalResultHTML = `
+                    <p style="font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--secondary-color); margin-bottom: 5px;">Period: ${periodNo}</p>
+                    <div style="text-shadow: 0 0 10px rgba(0, 255, 136, 0.5); margin: 10px 0;">
+                        ${finalSignal}
+                    </div>
+                    <p style="font-family: 'Roboto', sans-serif; font-size: 14px; color: var(--text-color); margin-top: 5px;">
+                        **বেটিং স্টেপ অনুসরণ করুন**
+                    </p>
+                `;
+
+                resultTextElement.innerHTML = finalResultHTML;
+                
+                alert(`${gameName} Period ${periodNo}-এর সিগন্যাল জেনারেট হয়েছে।`);
+
+            }, 1500);
+        }
+        // ------------------ প্রাথমিক লোড লজিক ------------------
+        function initAppFlow() {
+            document.getElementById('initial-loader').style.display = 'none';
+            
+            fetchPackagePrices(); 
+            loadAdminMessages();
+            showInitialDialog(); 
+
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    const mobile = localStorage.getItem('currentUserMobile');
+                    if (mobile) {
+                        handleUserLoginState(mobile);
+                    } else {
+                         showView('login-view');
+                    }
+                } else {
+                    showView('login-view'); 
+                }
+            });
+
+            const signupAmountInput = document.getElementById('signupAmount');
+            if (signupAmountInput) {
+                signupAmountInput.addEventListener('input', handleAmountInput);
+            }
+        }
+        
+        function handleUserLoginState(mobile) {
+            const userRef = database.ref(`users/${mobile}`);
+            userRef.once('value', (snapshot) => {
+                const userData = snapshot.val();
+                if (!userData) {
+                    auth.signOut();
+                    showView('login-view');
+                    return;
+                }
+                
+                if (userData.status === 'pending') {
+                    document.getElementById('login-error').innerText = 'এডমিন আপনার তথ্য যাচাই করেনি। অনুগ্রহ করে অপেক্ষা করুন।';
+                    auth.signOut(); 
+                    showView('login-view');
+                    return;
+                }
+                
+                if (userData.status === 'suspended') {
+                    auth.signOut(); 
+                    showView('suspended-view');
+                    return;
+                } 
+                
+                const currentTime = Date.now();
+                const expiryTime = userData.expiry_timestamp;
+                if (userData.status === 'active' && expiryTime && currentTime > expiryTime) {
+                    auth.signOut(); 
+                    document.getElementById('login-error').innerText = 'আপনার সময় শেষ! আবার সাইন-আপ করুন।';
+                    showView('signup-view');
+                    return;
+                }
+
+                document.getElementById('display-name').innerText = userData.name || 'User';
+                document.getElementById('display-userID').innerText = userData.gameid || 'N/A';
+                document.getElementById('package-count').innerText = userData.package_count || '0';
+                updatePackageLocks(userData.package_count);
+                showView('home-menu');
+            });
+        }
+
+        window.onload = function() {
+            setTimeout(initAppFlow, 2000); 
+        };
+
+    </script>
+</body>
+</html>
