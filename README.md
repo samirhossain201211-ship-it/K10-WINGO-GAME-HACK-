@@ -1,0 +1,1 @@
+# K10-WINGO-GAME-HACK-
